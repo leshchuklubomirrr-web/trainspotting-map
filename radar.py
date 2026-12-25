@@ -13,9 +13,9 @@ UPDATES = "https://mkuran.pl/gtfs/polish_trains/updates.pb"
 KD_GPS = "https://kd.kiedyprzyjedzie.pl/gtfs/kd_transitland/realtime.pb"
 GTFSDE = "https://download.gtfs.de/germany/%s_free/latest.zip"
 FEEDS = {"pl": ([STATIC], UPDATES), "de": ([GTFSDE % "fv", GTFSDE % "rv"], "https://realtime.gtfs.de/realtime-free.pb")}
-PUBLIC = "RENDER" in os.environ  # na serwerze publicznym: bez wysyłania plików i bez Niemiec (mało pamięci)
+PUBLIC = "RENDER" in os.environ  # na serwerze publicznym: bez wysyłania plików, Niemcy w wersji lekkiej
 if PUBLIC:
-    del FEEDS["de"]
+    FEEDS["de"] = ([GTFSDE % "fv"], None)  # tylko dalekobieżne, bez opóźnień
 TZ = ZoneInfo("Europe/Warsaw")
 HERE = Path(__file__).parent
 locks = {c: threading.Lock() for c in FEEDS}
@@ -121,7 +121,7 @@ def runs(c, ahead=0):
     s = load(c)
     now = time.time()
     delays, stamp = {}, 0
-    feed = cached(FEEDS[c][1], 60)
+    feed = cached(FEEDS[c][1], 60) if FEEDS[c][1] else None
     if feed:
         stamp = feed.header.timestamp
         for e in feed.entity:
@@ -289,7 +289,7 @@ class Handler(BaseHTTPRequestHandler):
             if url.path == "/":
                 body, kind = (HERE / "radar.html").read_bytes(), "text/html"
                 if PUBLIC:
-                    body = body.replace(b"</style>", b'.add,.nick,.add+input+div,#coll,a[href="?c=de"]{display:none}</style>', 1)
+                    body = body.replace(b"</style>", b'.add,.nick,.add+input+div,#coll{display:none}</style>', 1)
             elif url.path in ("/api/trains", "/api/board"):
                 args = parse_qs(url.query)
                 c = args.get("c", ["pl"])[0]
