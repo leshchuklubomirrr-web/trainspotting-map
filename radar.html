@@ -45,6 +45,7 @@ button{cursor:pointer}
 <button data-c="16.9119,52.4019">Poznań Główny</button>
 <button data-c="21.0033,52.2288">Warszawa Centralna</button>
 <button data-c="17.0364,51.0989">Wrocław Główny</button>
+<button id="tp">Teleport</button>
 <button id="tilt">2D / 3D</button>
 <button id="lang"></button>
 <span id="status"></span>
@@ -60,9 +61,9 @@ const C=VIEW[param]?param:'pl',live=C==='pl'||C==='de';
 if(VIEW[param])$('intro').remove();
 const store={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}};
 const T={
-pl:{q:'Numer, przewoźnik, kierunek',st:'Stacja (pełna nazwa)',arrivals:'Przyjazdy',mine:'Moja kolekcja',gallery:'Galeria',tracks:'Tory',speed:'Prędkość',electr:'Elektryfikacja',loading:'Ładowanie…',trains:'Pociągów',delays:'Opóźnienia z godz.',noserver:'Brak połączenia z radar.py',close:'Zamknij',next:'Następna stacja',min:'min',calc:'Pozycja szacowana',gpsat:'GPS z godz.',series:'Seria',unknown:'nieznana',guess:'przypuszczenie',searching:'Szukam zdjęcia…',nophoto:'Nie znaleziono zdjęcia',photofail:'Nie udało się wczytać zdjęcia',example:'Zdjęcie przykładowe, nie ten konkretny skład.',catch:'Złapany! Dodaj zdjęcie lub film',nick:'Twój nick',publicnote:'Plik i nick zobaczą inni użytkownicy. Film może zawierać dane o miejscu nagrania.',sending:'Wysyłanie…',added:'Dodano do kolekcji',fail:'Nie udało się wysłać. Dozwolone: zdjęcia i filmy MP4, MOV, WebM do 60 MB.',needname:'Najpierw wpisz nick',empty:'Na razie pusto',del:'Usuń',confirm:'Na pewno usunąć? Kliknij ponownie',sched:'wg rozkładu',none:'Nic nie znaleziono. Sprawdź pełną nazwę stacji.',err:'Błąd. Sprawdź okno start.bat.',users:'Zdjęcia i filmy użytkowników',tracksonly:'Tylko tory i stacje: w czasie wojny nie pokazuję ruchu pociągów'},
-en:{q:'Number, operator, direction',st:'Station (full name)',arrivals:'Arrivals',mine:'My collection',gallery:'Gallery',tracks:'Tracks',speed:'Speed',electr:'Electrification',loading:'Loading…',trains:'Trains',delays:'Delays as of',noserver:'No connection to radar.py',close:'Close',next:'Next stop',min:'min',calc:'Position is estimated',gpsat:'GPS at',series:'Series',unknown:'unknown',guess:'assumed',searching:'Looking for a photo…',nophoto:'No photo found',photofail:'Could not load the photo',example:'Example photo, not this exact train.',catch:'Caught it! Add a photo or video',nick:'Your nickname',publicnote:'Other users will see the file and your nickname. A video may contain location data.',sending:'Uploading…',added:'Added to your collection',fail:'Upload failed. Allowed: photos and MP4, MOV, WebM videos up to 60 MB.',needname:'Enter a nickname first',empty:'Nothing here yet',del:'Delete',confirm:'Sure? Click again',sched:'scheduled',none:'Nothing found. Check the full station name.',err:'Error. Check the start.bat window.',users:'Photos and videos from users',tracksonly:'Tracks and stations only: train movements are not shown during the war'},
-uk:{q:'Номер, перевізник, напрямок',st:'Станція (повна назва польською)',arrivals:'Прибуття',mine:'Моя колекція',gallery:'Галерея',tracks:'Колії',speed:'Швидкість',electr:'Електрифікація',loading:'Завантаження…',trains:'Поїздів',delays:'Затримки станом на',noserver:'Немає зв’язку з radar.py',close:'Закрити',next:'Наступна станція',min:'хв',calc:'Положення розраховане приблизно',gpsat:'GPS станом на',series:'Серія',unknown:'невідома',guess:'припущення',searching:'Шукаю фото…',nophoto:'Фото не знайдено',photofail:'Не вдалося завантажити фото',example:'Фото для прикладу, не саме цей поїзд.',catch:'Упіймав! Додати фото або відео',nick:'Твій нік',publicnote:'Файл і нік побачать інші користувачі. Відео може містити дані про місце зйомки.',sending:'Надсилаю…',added:'Додано до колекції',fail:'Не вдалося надіслати. Дозволено фото та відео MP4, MOV, WebM до 60 МБ.',needname:'Спочатку введи нік',empty:'Поки порожньо',del:'Видалити',confirm:'Точно? Натисни ще раз',sched:'за розкладом',none:'Нічого не знайдено. Перевір повну назву станції.',err:'Помилка. Перевір вікно start.bat.',users:'Фото та відео користувачів',tracksonly:'Лише колії та станції: під час війни рух поїздів не показую'},
+pl:{city:'Twoje miasto',go:'Leć',nocity:'Nie znaleziono miasta',nocountry:'Ten kraj nie jest jeszcze obsługiwany',tpfail:'Błąd wyszukiwania',q:'Numer, przewoźnik, kierunek',st:'Stacja (pełna nazwa)',arrivals:'Przyjazdy',mine:'Moja kolekcja',gallery:'Galeria',tracks:'Tory',speed:'Prędkość',electr:'Elektryfikacja',loading:'Ładowanie…',trains:'Pociągów',delays:'Opóźnienia z godz.',noserver:'Brak połączenia z radar.py',close:'Zamknij',next:'Następna stacja',min:'min',calc:'Pozycja szacowana',gpsat:'GPS z godz.',series:'Seria',unknown:'nieznana',guess:'przypuszczenie',searching:'Szukam zdjęcia…',nophoto:'Nie znaleziono zdjęcia',photofail:'Nie udało się wczytać zdjęcia',example:'Zdjęcie przykładowe, nie ten konkretny skład.',catch:'Złapany! Dodaj zdjęcie lub film',nick:'Twój nick',publicnote:'Plik i nick zobaczą inni użytkownicy. Film może zawierać dane o miejscu nagrania.',sending:'Wysyłanie…',added:'Dodano do kolekcji',fail:'Nie udało się wysłać. Dozwolone: zdjęcia i filmy MP4, MOV, WebM do 60 MB.',needname:'Najpierw wpisz nick',empty:'Na razie pusto',del:'Usuń',confirm:'Na pewno usunąć? Kliknij ponownie',sched:'wg rozkładu',none:'Nic nie znaleziono. Sprawdź pełną nazwę stacji.',err:'Błąd. Sprawdź okno start.bat.',users:'Zdjęcia i filmy użytkowników',tracksonly:'Tylko tory i stacje: w czasie wojny nie pokazuję ruchu pociągów'},
+en:{city:'Your city',go:'Go',nocity:'City not found',nocountry:'This country is not supported yet',tpfail:'Search failed',q:'Number, operator, direction',st:'Station (full name)',arrivals:'Arrivals',mine:'My collection',gallery:'Gallery',tracks:'Tracks',speed:'Speed',electr:'Electrification',loading:'Loading…',trains:'Trains',delays:'Delays as of',noserver:'No connection to radar.py',close:'Close',next:'Next stop',min:'min',calc:'Position is estimated',gpsat:'GPS at',series:'Series',unknown:'unknown',guess:'assumed',searching:'Looking for a photo…',nophoto:'No photo found',photofail:'Could not load the photo',example:'Example photo, not this exact train.',catch:'Caught it! Add a photo or video',nick:'Your nickname',publicnote:'Other users will see the file and your nickname. A video may contain location data.',sending:'Uploading…',added:'Added to your collection',fail:'Upload failed. Allowed: photos and MP4, MOV, WebM videos up to 60 MB.',needname:'Enter a nickname first',empty:'Nothing here yet',del:'Delete',confirm:'Sure? Click again',sched:'scheduled',none:'Nothing found. Check the full station name.',err:'Error. Check the start.bat window.',users:'Photos and videos from users',tracksonly:'Tracks and stations only: train movements are not shown during the war'},
+uk:{city:'Твоє місто',go:'Летіти',nocity:'Місто не знайдено',nocountry:'Ця країна ще не підтримується',tpfail:'Не вдалося виконати пошук',q:'Номер, перевізник, напрямок',st:'Станція (повна назва польською)',arrivals:'Прибуття',mine:'Моя колекція',gallery:'Галерея',tracks:'Колії',speed:'Швидкість',electr:'Електрифікація',loading:'Завантаження…',trains:'Поїздів',delays:'Затримки станом на',noserver:'Немає зв’язку з radar.py',close:'Закрити',next:'Наступна станція',min:'хв',calc:'Положення розраховане приблизно',gpsat:'GPS станом на',series:'Серія',unknown:'невідома',guess:'припущення',searching:'Шукаю фото…',nophoto:'Фото не знайдено',photofail:'Не вдалося завантажити фото',example:'Фото для прикладу, не саме цей поїзд.',catch:'Упіймав! Додати фото або відео',nick:'Твій нік',publicnote:'Файл і нік побачать інші користувачі. Відео може містити дані про місце зйомки.',sending:'Надсилаю…',added:'Додано до колекції',fail:'Не вдалося надіслати. Дозволено фото та відео MP4, MOV, WebM до 60 МБ.',needname:'Спочатку введи нік',empty:'Поки порожньо',del:'Видалити',confirm:'Точно? Натисни ще раз',sched:'за розкладом',none:'Нічого не знайдено. Перевір повну назву станції.',err:'Помилка. Перевір вікно start.bat.',users:'Фото та відео користувачів',tracksonly:'Лише колії та станції: під час війни рух поїздів не показую'},
 };
 const LANGS=['pl','en','uk'];
 let lang=LANGS.includes(store.get('lang'))?store.get('lang'):'pl';
@@ -79,7 +80,7 @@ const inPL=(x,y)=>PL.reduce((c,[ax,ay],i)=>{const[bx,by]=PL[(i+1)%PL.length];ret
 const map=new maplibregl.Map({container:'map',center:VIEW[C][0],zoom:VIEW[C][1],pitch:45,maxBounds:VIEW[C][2],renderWorldCopies:false,maxPitch:75,style:{version:8,
  glyphs:'https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf',
  sources:{
-  sat:{type:'raster',tileSize:256,maxzoom:19,attribution:'Imagery © Esri, Maxar; © OpenRailwayMap; PKP PLK / mkuran.pl (CC BY 4.0); DELFI e.V. / GTFS.DE (CC BY 4.0); GPS Koleje Dolnośląskie',tiles:['https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}']},
+  sat:{type:'raster',tileSize:256,maxzoom:19,attribution:'Imagery © Esri, Maxar; © OpenRailwayMap; PKP PLK / mkuran.pl (CC BY 4.0); DELFI e.V. / GTFS.DE (CC BY 4.0); GPS Koleje Dolnośląskie; © OpenStreetMap',tiles:['https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}']},
   dem:{type:'raster-dem',tileSize:256,maxzoom:14,encoding:'terrarium',tiles:['https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png']},
   omt:{type:'vector',url:'https://tiles.openfreemap.org/planet'},
   orm:{type:'raster',tileSize:256,tiles:orm()},
@@ -269,6 +270,30 @@ document.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{
  map.flyTo({center:b.dataset.c.split(',').map(Number),zoom:15.5,pitch:60});
 });
 $('layer').onchange=e=>map.getSource('orm').setTiles(orm(e.target.value));
+// телепорт: шукаємо місто в OpenStreetMap і летимо туди
+const fly=c=>map.flyTo({center:c,zoom:12,pitch:45});
+async function teleport(){
+ const name=$('city').value.trim(),msg=$('tpmsg'); if(!name)return;
+ msg.textContent=t_('loading');
+ try{
+  const r=await fetch('https://nominatim.openstreetmap.org/search?'+new URLSearchParams({q:name,format:'jsonv2',limit:1,addressdetails:1,featureType:'settlement','accept-language':lang}));
+  if(!r.ok)throw 0;
+  const [p]=await r.json(); if(!p){msg.textContent=t_('nocity');return;}
+  const cc=p.address?.country_code,pos=[+p.lon,+p.lat];
+  if(!VIEW[cc]){msg.textContent=t_('nocountry');return;}
+  if(cc!==C){location.href=`?c=${cc}#tp=${pos}`;return;}
+  $('panel').style.display='none';map.resize();fly(pos);
+ }catch(e){msg.textContent=t_('tpfail');}
+}
+$('tp').onclick=()=>{
+ open(`<p><input id="city" placeholder="${t_('city')}"> <button id="go">${t_('go')}</button></p><div id="tpmsg"></div>`);
+ $('go').onclick=teleport;$('city').onkeydown=e=>{if(e.key==='Enter')teleport()};$('city').focus();
+};
+// після переходу в іншу країну долітаємо до міста
+map.on('load',()=>{
+ const m=location.hash.match(/^#tp=(-?[\d.]+),(-?[\d.]+)$/);
+ if(m){history.replaceState(null,'',location.pathname+location.search);fly([+m[1],+m[2]]);}
+});
 $('tilt').onclick=()=>map.easeTo({pitch:map.getPitch()>10?0:60});
 </script>
 </body>
