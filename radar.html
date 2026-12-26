@@ -152,16 +152,17 @@ async function showRoute(t,box){
  try{
   const r=await fetch('/api/route?'+new URLSearchParams({c:C,id:t.id})); if(!r.ok)throw 0;
   const {points,dep,arr}=await r.json(); if(points.length<2)throw 0;
-  let line=points,dist=km(points[0],points[1]),exact=false;
-  try{
-   const leg=await rail(points.slice(0,2));
-   dist=leg.km;exact=true;line=leg.line.concat(points.slice(2));
-   if(points.length>2)line=leg.line.concat((await rail(points.slice(1,25))).line,points.slice(25));
-  }catch(e){}
-  if(mine!==routeId)return;
-  map.getSource('route').setData({type:'Feature',geometry:{type:'LineString',coordinates:line}});
-  const v=arr>dep?Math.round(dist/(arr-dep)*3600):0;
-  box.textContent=(Date.now()/1000<dep?t_('stopped'):v?`${t_('vavg')}: ~${v} ${t_('kmh')}`:'')+(exact?'':`. ${t_('straight')}`);
+  // спочатку прямі лінії, далі уточнюємо по коліях перегін за перегоном
+  const parts=points.slice(1).map((p,i)=>[points[i],p]);
+  const paint=()=>map.getSource('route').setData({type:'Feature',geometry:{type:'MultiLineString',coordinates:parts}});
+  const speed=(dist,exact)=>{const v=arr>dep?Math.round(dist/(arr-dep)*3600):0;
+   box.textContent=(Date.now()/1000<dep?t_('stopped'):v?`${t_('vavg')}: ~${v} ${t_('kmh')}`:'')+(exact?'':`. ${t_('straight')}`);};
+  paint(); speed(km(points[0],points[1]),false);
+  for(let i=0;i<parts.length;i++){
+   let leg; try{leg=await rail(parts[i]);}catch(e){continue;}
+   if(mine!==routeId)return;
+   parts[i]=leg.line; paint(); if(!i)speed(leg.km,true);
+  }
  }catch(e){if(mine===routeId)box.textContent=t_('err');}
 }
 map.on('load',()=>{
