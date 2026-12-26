@@ -110,7 +110,7 @@ function rails(){
 }
 function snap(t,lines){
  const p=[t.lon,t.lat]; if(t.gps||!lines.length||!map.getBounds().contains(p))return p;
- const k=Math.cos(t.lat*Math.PI/180); let best=(2.5/111)**2,out=p;
+ const k=Math.cos(t.lat*Math.PI/180); let best=(2.5/111)**2,out=null; // null: поруч немає колії
  for(const l of lines)for(let i=1;i<l.length;i++){
   const [ax,ay]=l[i-1],[bx,by]=l[i],dx=(bx-ax)*k,dy=by-ay;
   const f=Math.max(0,Math.min(1,((p[0]-ax)*k*dx+(p[1]-ay)*dy)/(dx*dx+dy*dy||1)));
@@ -122,7 +122,7 @@ function snap(t,lines){
 function draw(){
  const s=map.getSource('trains'); if(!s)return;
  const lines=rails();
- s.setData({type:'FeatureCollection',features:trains.filter(t=>match(t)&&(C!=='pl'||inPL(t.lon,t.lat))).map(t=>({type:'Feature',geometry:{type:'Point',coordinates:snap(t,lines)},properties:{id:t.id,gps:!!t.gps,live:!!t.live,label:`${t.cat} ${t.number}`}}))});
+ s.setData({type:'FeatureCollection',features:trains.filter(t=>match(t)&&(C!=='pl'||inPL(t.lon,t.lat))).map(t=>[t,snap(t,lines)]).filter(([,p])=>p).map(([t,p])=>({type:'Feature',geometry:{type:'Point',coordinates:p},properties:{id:t.id,gps:!!t.gps,live:!!t.live,label:`${t.cat} ${t.number}`}}))});
 }
 let stamp=0;
 function status(){$('status').textContent=`${t_('trains')}: ${trains.length}`+(stamp?`. ${t_('delays')} ${hm(stamp)}`:'');}
