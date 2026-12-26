@@ -178,7 +178,8 @@ def trains(c):
             if e.HasField("vehicle") and v.HasField("position") and now - (v.timestamp or now) < 600:
                 gps.append({"id": "kd" + e.id, "cat": "KD", "number": v.vehicle.label or v.trip.trip_id,
                             "op": "Koleje Dolnośląskie", "lat": v.position.latitude,
-                            "lon": v.position.longitude, "gps": True, "live": True, "time": v.timestamp})
+                            "lon": v.position.longitude, "gps": True, "live": True, "time": v.timestamp,
+                            "speed": round(v.position.speed * 3.6) if v.position.HasField("speed") else None})
     for tid, trip, st, live, stamp in runs(c):
         if not st[0][3] - 120 <= now <= st[-1][2]:
             continue
@@ -198,6 +199,19 @@ def trains(c):
                 result.append(item)
                 break
     return {"trains": result + gps, "stamp": stamp}
+
+def route(c, train):
+    """Зупинки поїзда від попередньої до кінцевої, для лінії на карті."""
+    now, stops = time.time(), None
+    for tid, trip, st, live, _ in runs(c):
+        if tid != train or not st[0][3] - 120 <= now <= st[-1][2]:
+            continue
+        stops = scheds[c]["stops"]
+        i = next(i for i, x in enumerate(st) if now <= x[3])
+        rest = st[max(i - 1, 0):]
+        return {"points": [[stops[x[0]][2], stops[x[0]][1]] for x in rest],
+                "dep": rest[0][3], "arr": rest[1][2] if len(rest) > 1 else rest[0][2]}
+    return {"points": []}
 
 def board(c, query):
     now, found = time.time(), []
@@ -294,13 +308,14 @@ class Handler(BaseHTTPRequestHandler):
                 return self.reply(json.dumps(out).encode())
             if url.path == "/":
                 body, kind = (HERE / "radar.html").read_bytes(), "text/html"
-            elif url.path in ("/api/trains", "/api/board"):
+            elif url.path in ("/api/trains", "/api/board", "/api/route"):
                 args = parse_qs(url.query)
                 c = args.get("c", ["pl"])[0]
                 if c not in FEEDS:
                     return self.send_error(404)
                 with locks[c]:
-                    data = trains(c) if url.path.endswith("trains") else board(c, args.get("station", [""])[0])
+                    data = (trains(c) if url.path.endswith("trains") else route(c, args.get("id", [""])[0]) if url.path.endswith("route")
+                            else board(c, args.get("station", [""])[0]))
                 body, kind = json.dumps(data).encode(), "application/json"
             else:
                 return self.send_error(404)
