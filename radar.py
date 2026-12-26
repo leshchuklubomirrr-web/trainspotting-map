@@ -75,7 +75,13 @@ def load(c):
     if sched.get("day") == today:
         return sched
     print("Pobieram rozkład (to może potrwać kilka minut)...")
-    zips = [zipfile.ZipFile(io.BytesIO(get(u))) for u in FEEDS[c][0]]
+    try:
+        zips = [zipfile.ZipFile(io.BytesIO(get(u))) for u in FEEDS[c][0]]
+    except Exception as e:
+        if not sched:
+            raise
+        print("Błąd rozkładu, zostaje poprzedni:", e)
+        return sched
     def rows(n):
         # przy kilku paczkach identyfikatory dostają prefiks, żeby się nie zderzały
         for i, z in enumerate(zips):
