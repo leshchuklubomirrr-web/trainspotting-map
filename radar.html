@@ -228,7 +228,7 @@ async function media(params){
 function card(m,redraw){
  const d=document.createElement('div');d.className='item';
  const src=m.url||'/media/'+encodeURIComponent(m.file);
- d.innerHTML=(m.video?`<video src="${src}" controls playsinline preload="metadata"></video>`:`<img src="${src}" alt="" loading="lazy">`)+`<b>${esc(m.train)}</b>, ${esc(m.op)}<br>${esc(m.user)}, ${new Date(m.at*1000).toLocaleString(lang)}`;
+ d.innerHTML=(m.video?`<video src="${src}" controls playsinline preload="metadata"></video>`:`<img src="${src}" alt="" loading="lazy">`)+`<b>${esc(m.train)}</b>, ${esc(m.op)}<br>${m.series?`${esc(m.series)} ${rarity(m.series)}<br>`:''}${esc(m.user)}, ${new Date(m.at*1000).toLocaleString(lang)}`;
  if(m.mine){
   const b=document.createElement('button');b.textContent=t_('del');b.style.marginLeft='8px';let sure=false;
   b.onclick=async()=>{if(!sure){sure=true;b.textContent=t_('confirm');return;}
@@ -246,17 +246,27 @@ async function shrink(file){
  const c=document.createElement('canvas');c.width=img.width*k;c.height=img.height*k;c.getContext('2d').drawImage(img,0,0,c.width,c.height);
  return new Promise((ok,no)=>c.toBlob(b=>b?ok(b):no(),'image/jpeg',.85));
 }
+// рідкість за віком серії: рік початку випуску (приблизно)
+const YEARS={EN57:1962,SM42:1963,EU07:1965,EP07:1965,EN71:1976,EP09:1986,ER75:2008,EN76:2011,ED250:2013,ED160:2015,ED161:2015,EU160:2018};
+const RAR={pl:['Zwykły','Niezbyt częsty','Rzadki','Bardzo rzadki','Legendarny','Wybierz serię'],en:['Common','Uncommon','Rare','Very rare','Legendary','Choose series'],uk:['Звичайний','Незвичний','Рідкісний','Дуже рідкісний','Легендарний','Вибери серію'],de:['Gewöhnlich','Ungewöhnlich','Selten','Sehr selten','Legendär','Baureihe wählen']};
+function rarity(x){
+ if(!YEARS[x])return '';
+ const age=new Date().getFullYear()-YEARS[x],n=age>=50?5:age>=35?4:age>=18?3:age>=10?2:1;
+ return `${'★'.repeat(n)}${'☆'.repeat(5-n)} ${RAR[lang][n-1]} (${YEARS[x]})`;
+}
 function showTrain(t){
  open('');
  const series=t.cat==='EIP'?`ED250 (${t_('guess')})`:t_('unknown');
  const el=document.createElement('div');
- el.innerHTML=`<p><b>${esc(key(t))}</b><br>${esc(t.op)}<br>`+(t.gps?`${t_('gpsat')} ${hm(t.time)}<br>`:`${esc(t.origin)} → ${esc(t.dest)}<br>${t_('next')}: ${esc(t.next)}, ${hm(t.eta)} (${t.delay>0?'+':''}${t.delay} ${t_('min')})<br>${t_('calc')}<br>`)+`${t_('series')}: ${series}</p><p class="speed"></p>
+ el.innerHTML=`<p><b>${esc(key(t))}</b><br>${esc(t.op)}<br>`+(t.gps?`${t_('gpsat')} ${hm(t.time)}<br>`:`${esc(t.origin)} → ${esc(t.dest)}<br>${t_('next')}: ${esc(t.next)}, ${hm(t.eta)} (${t.delay>0?'+':''}${t.delay} ${t_('min')})<br>${t_('calc')}<br>`)+`${t_('series')}: ${C==='pl'?`<select class="serie"><option value="">${RAR[lang][5]}</option>${Object.keys(YEARS).map(x=>`<option${t.cat==='EIP'&&x==='ED250'?' selected':''}>${x}</option>`).join('')}</select> <b class="rar"></b>`:series}</p><p class="speed"></p>
  <input class="nick" maxlength="30" placeholder="${t_('nick')}" value="${esc(store.get('nick'))}">
  <button class="add">${t_('catch')}</button><input type="file" accept="image/*,video/mp4,video/quicktime,video/webm" hidden>
  <div><small>${t_(LOCAL?'localnote':'publicnote')}</small></div><div class="msg"></div><p><b>${t_(LOCAL?'mine':'users')}</b></p><div class="list"></div><div class="photo"></div>`;
  $('panel').append(el);
  const q=s=>el.querySelector(s),file=q('input[type=file]');
  let example=false;
+ const sel=q('.serie');
+ if(sel){sel.onchange=()=>q('.rar').textContent=rarity(sel.value);sel.onchange();}
  const list=async()=>{
   try{
    const rows=await media({train:key(t)});
@@ -273,7 +283,7 @@ function showTrain(t){
   const f=file.files[0]; if(!f)return;
   q('.msg').textContent=t_('sending');q('.add').disabled=true;
   try{
-   const body=await shrink(f),info={train:key(t),op:t.op,user:q('.nick').value.trim()};
+   const body=await shrink(f),info={train:key(t),op:t.op,user:q('.nick').value.trim(),series:sel?sel.value:''};
    if(body.size>60*1024*1024)throw 0;
    if(LOCAL)await idb('readwrite',s=>s.put({...info,file:Date.now()+'-'+Math.random(),at:Math.floor(Date.now()/1000),video:f.type.startsWith('video/'),blob:body}));
    else if(!(await fetch('/api/media?'+new URLSearchParams(info),{method:'POST',headers:{'X-Token':token},body})).ok)throw 0;
