@@ -294,8 +294,6 @@ class Handler(BaseHTTPRequestHandler):
                 return self.reply(json.dumps(out).encode())
             if url.path == "/":
                 body, kind = (HERE / "radar.html").read_bytes(), "text/html"
-                if PUBLIC:
-                    body = body.replace(b"</style>", b'.add,.nick,.add+input+div,#coll{display:none}</style>', 1)
             elif url.path in ("/api/trains", "/api/board"):
                 args = parse_qs(url.query)
                 c = args.get("c", ["pl"])[0]

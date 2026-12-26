@@ -61,9 +61,9 @@ const C=VIEW[param]?param:'pl',live=C==='pl'||C==='de';
 if(VIEW[param])$('intro').remove();
 const store={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}};
 const T={
-pl:{city:'Twoje miasto',go:'Leć',nocity:'Nie znaleziono miasta',nocountry:'Ten kraj nie jest jeszcze obsługiwany',tpfail:'Błąd wyszukiwania',q:'Numer, przewoźnik, kierunek',st:'Stacja (pełna nazwa)',arrivals:'Przyjazdy',mine:'Moja kolekcja',gallery:'Galeria',tracks:'Tory',speed:'Prędkość',electr:'Elektryfikacja',loading:'Ładowanie…',trains:'Pociągów',delays:'Opóźnienia z godz.',noserver:'Brak danych. Rozkład może się jeszcze ładować, ponawiam co 15 s',close:'Zamknij',next:'Następna stacja',min:'min',calc:'Pozycja szacowana',gpsat:'GPS z godz.',series:'Seria',unknown:'nieznana',guess:'przypuszczenie',searching:'Szukam zdjęcia…',nophoto:'Nie znaleziono zdjęcia',photofail:'Nie udało się wczytać zdjęcia',example:'Zdjęcie przykładowe, nie ten konkretny skład.',catch:'Złapany! Dodaj zdjęcie lub film',nick:'Twój nick',publicnote:'Plik i nick zobaczą inni użytkownicy. Film może zawierać dane o miejscu nagrania.',sending:'Wysyłanie…',added:'Dodano do kolekcji',fail:'Nie udało się wysłać. Dozwolone: zdjęcia i filmy MP4, MOV, WebM do 60 MB.',needname:'Najpierw wpisz nick',empty:'Na razie pusto',del:'Usuń',confirm:'Na pewno usunąć? Kliknij ponownie',sched:'wg rozkładu',none:'Nic nie znaleziono. Sprawdź pełną nazwę stacji.',err:'Błąd. Spróbuj za minutę.',users:'Zdjęcia i filmy użytkowników',tracksonly:'Tylko tory i stacje: w czasie wojny nie pokazuję ruchu pociągów'},
-en:{city:'Your city',go:'Go',nocity:'City not found',nocountry:'This country is not supported yet',tpfail:'Search failed',q:'Number, operator, direction',st:'Station (full name)',arrivals:'Arrivals',mine:'My collection',gallery:'Gallery',tracks:'Tracks',speed:'Speed',electr:'Electrification',loading:'Loading…',trains:'Trains',delays:'Delays as of',noserver:'No data yet. The timetable may still be loading, retrying every 15 s',close:'Close',next:'Next stop',min:'min',calc:'Position is estimated',gpsat:'GPS at',series:'Series',unknown:'unknown',guess:'assumed',searching:'Looking for a photo…',nophoto:'No photo found',photofail:'Could not load the photo',example:'Example photo, not this exact train.',catch:'Caught it! Add a photo or video',nick:'Your nickname',publicnote:'Other users will see the file and your nickname. A video may contain location data.',sending:'Uploading…',added:'Added to your collection',fail:'Upload failed. Allowed: photos and MP4, MOV, WebM videos up to 60 MB.',needname:'Enter a nickname first',empty:'Nothing here yet',del:'Delete',confirm:'Sure? Click again',sched:'scheduled',none:'Nothing found. Check the full station name.',err:'Error. Try again in a minute.',users:'Photos and videos from users',tracksonly:'Tracks and stations only: train movements are not shown during the war'},
-uk:{city:'Твоє місто',go:'Летіти',nocity:'Місто не знайдено',nocountry:'Ця країна ще не підтримується',tpfail:'Не вдалося виконати пошук',q:'Номер, перевізник, напрямок',st:'Станція (повна назва польською)',arrivals:'Прибуття',mine:'Моя колекція',gallery:'Галерея',tracks:'Колії',speed:'Швидкість',electr:'Електрифікація',loading:'Завантаження…',trains:'Поїздів',delays:'Затримки станом на',noserver:'Даних поки немає. Розклад може ще завантажуватися, пробую кожні 15 с',close:'Закрити',next:'Наступна станція',min:'хв',calc:'Положення розраховане приблизно',gpsat:'GPS станом на',series:'Серія',unknown:'невідома',guess:'припущення',searching:'Шукаю фото…',nophoto:'Фото не знайдено',photofail:'Не вдалося завантажити фото',example:'Фото для прикладу, не саме цей поїзд.',catch:'Упіймав! Додати фото або відео',nick:'Твій нік',publicnote:'Файл і нік побачать інші користувачі. Відео може містити дані про місце зйомки.',sending:'Надсилаю…',added:'Додано до колекції',fail:'Не вдалося надіслати. Дозволено фото та відео MP4, MOV, WebM до 60 МБ.',needname:'Спочатку введи нік',empty:'Поки порожньо',del:'Видалити',confirm:'Точно? Натисни ще раз',sched:'за розкладом',none:'Нічого не знайдено. Перевір повну назву станції.',err:'Помилка. Спробуй за хвилину.',users:'Фото та відео користувачів',tracksonly:'Лише колії та станції: під час війни рух поїздів не показую'},
+pl:{localnote:'Zapisane tylko w tej przeglądarce. Po wyczyszczeniu danych znikną.',city:'Twoje miasto',go:'Leć',nocity:'Nie znaleziono miasta',nocountry:'Ten kraj nie jest jeszcze obsługiwany',tpfail:'Błąd wyszukiwania',q:'Numer, przewoźnik, kierunek',st:'Stacja (pełna nazwa)',arrivals:'Przyjazdy',mine:'Moja kolekcja',gallery:'Galeria',tracks:'Tory',speed:'Prędkość',electr:'Elektryfikacja',loading:'Ładowanie…',trains:'Pociągów',delays:'Opóźnienia z godz.',noserver:'Brak danych. Rozkład może się jeszcze ładować, ponawiam co 15 s',close:'Zamknij',next:'Następna stacja',min:'min',calc:'Pozycja szacowana',gpsat:'GPS z godz.',series:'Seria',unknown:'nieznana',guess:'przypuszczenie',searching:'Szukam zdjęcia…',nophoto:'Nie znaleziono zdjęcia',photofail:'Nie udało się wczytać zdjęcia',example:'Zdjęcie przykładowe, nie ten konkretny skład.',catch:'Złapany! Dodaj zdjęcie lub film',nick:'Twój nick',publicnote:'Plik i nick zobaczą inni użytkownicy. Film może zawierać dane o miejscu nagrania.',sending:'Wysyłanie…',added:'Dodano do kolekcji',fail:'Nie udało się wysłać. Dozwolone: zdjęcia i filmy MP4, MOV, WebM do 60 MB.',needname:'Najpierw wpisz nick',empty:'Na razie pusto',del:'Usuń',confirm:'Na pewno usunąć? Kliknij ponownie',sched:'wg rozkładu',none:'Nic nie znaleziono. Sprawdź pełną nazwę stacji.',err:'Błąd. Spróbuj za minutę.',users:'Zdjęcia i filmy użytkowników',tracksonly:'Tylko tory i stacje: w czasie wojny nie pokazuję ruchu pociągów'},
+en:{localnote:'Saved only in this browser. Clearing site data deletes them.',city:'Your city',go:'Go',nocity:'City not found',nocountry:'This country is not supported yet',tpfail:'Search failed',q:'Number, operator, direction',st:'Station (full name)',arrivals:'Arrivals',mine:'My collection',gallery:'Gallery',tracks:'Tracks',speed:'Speed',electr:'Electrification',loading:'Loading…',trains:'Trains',delays:'Delays as of',noserver:'No data yet. The timetable may still be loading, retrying every 15 s',close:'Close',next:'Next stop',min:'min',calc:'Position is estimated',gpsat:'GPS at',series:'Series',unknown:'unknown',guess:'assumed',searching:'Looking for a photo…',nophoto:'No photo found',photofail:'Could not load the photo',example:'Example photo, not this exact train.',catch:'Caught it! Add a photo or video',nick:'Your nickname',publicnote:'Other users will see the file and your nickname. A video may contain location data.',sending:'Uploading…',added:'Added to your collection',fail:'Upload failed. Allowed: photos and MP4, MOV, WebM videos up to 60 MB.',needname:'Enter a nickname first',empty:'Nothing here yet',del:'Delete',confirm:'Sure? Click again',sched:'scheduled',none:'Nothing found. Check the full station name.',err:'Error. Try again in a minute.',users:'Photos and videos from users',tracksonly:'Tracks and stations only: train movements are not shown during the war'},
+uk:{localnote:'Зберігається лише в цьому браузері. Якщо очистити дані сайту, файли зникнуть.',city:'Твоє місто',go:'Летіти',nocity:'Місто не знайдено',nocountry:'Ця країна ще не підтримується',tpfail:'Не вдалося виконати пошук',q:'Номер, перевізник, напрямок',st:'Станція (повна назва польською)',arrivals:'Прибуття',mine:'Моя колекція',gallery:'Галерея',tracks:'Колії',speed:'Швидкість',electr:'Електрифікація',loading:'Завантаження…',trains:'Поїздів',delays:'Затримки станом на',noserver:'Даних поки немає. Розклад може ще завантажуватися, пробую кожні 15 с',close:'Закрити',next:'Наступна станція',min:'хв',calc:'Положення розраховане приблизно',gpsat:'GPS станом на',series:'Серія',unknown:'невідома',guess:'припущення',searching:'Шукаю фото…',nophoto:'Фото не знайдено',photofail:'Не вдалося завантажити фото',example:'Фото для прикладу, не саме цей поїзд.',catch:'Упіймав! Додати фото або відео',nick:'Твій нік',publicnote:'Файл і нік побачать інші користувачі. Відео може містити дані про місце зйомки.',sending:'Надсилаю…',added:'Додано до колекції',fail:'Не вдалося надіслати. Дозволено фото та відео MP4, MOV, WebM до 60 МБ.',needname:'Спочатку введи нік',empty:'Поки порожньо',del:'Видалити',confirm:'Точно? Натисни ще раз',sched:'за розкладом',none:'Нічого не знайдено. Перевір повну назву станції.',err:'Помилка. Спробуй за хвилину.',users:'Фото та відео користувачів',tracksonly:'Лише колії та станції: під час війни рух поїздів не показую'},
 };
 const LANGS=['pl','en','uk'];
 let lang=LANGS.includes(store.get('lang'))?store.get('lang'):'pl';
@@ -175,17 +175,32 @@ async function photo(t,box){
 }
 function open(html){$('panel').innerHTML=`<button id="x">${t_('close')}</button>`+html;$('panel').style.display='block';$('x').onclick=()=>{$('panel').style.display='none';map.resize()};map.resize();}
 const key=t=>`${t.cat} ${t.number}`.trim();
+// на Render фото й відео зберігаються лише в цьому браузері (IndexedDB)
+const LOCAL=location.hostname.endsWith('.onrender.com');
+const idb=(mode,run)=>new Promise((ok,no)=>{
+ const o=indexedDB.open('spotting',1);
+ o.onupgradeneeded=()=>o.result.createObjectStore('media',{keyPath:'file'});
+ o.onerror=()=>no(o.error);
+ o.onsuccess=()=>{const tx=o.result.transaction('media',mode),r=run(tx.objectStore('media'));
+  tx.oncomplete=()=>{o.result.close();ok(r.result)};tx.onabort=()=>{o.result.close();no(tx.error)};};
+});
 async function media(params){
+ if(LOCAL){
+  const rows=await idb('readonly',s=>s.getAll());
+  return rows.filter(m=>!params.train||m.train===params.train).sort((a,b)=>b.at-a.at).map(m=>({...m,mine:true,url:URL.createObjectURL(m.blob)}));
+ }
  const r=await fetch('/api/media?'+new URLSearchParams(params),{headers:{'X-Token':token}}); if(!r.ok)throw 0; return r.json();
 }
 function card(m,redraw){
  const d=document.createElement('div');d.className='item';
- const src='/media/'+encodeURIComponent(m.file);
+ const src=m.url||'/media/'+encodeURIComponent(m.file);
  d.innerHTML=(m.video?`<video src="${src}" controls playsinline preload="metadata"></video>`:`<img src="${src}" alt="" loading="lazy">`)+`<b>${esc(m.train)}</b>, ${esc(m.op)}<br>${esc(m.user)}, ${new Date(m.at*1000).toLocaleString(lang)}`;
  if(m.mine){
   const b=document.createElement('button');b.textContent=t_('del');b.style.marginLeft='8px';let sure=false;
   b.onclick=async()=>{if(!sure){sure=true;b.textContent=t_('confirm');return;}
-   const r=await fetch('/api/media?id='+encodeURIComponent(m.file),{method:'DELETE',headers:{'X-Token':token}}); if(r.ok)redraw();};
+   if(LOCAL)await idb('readwrite',s=>s.delete(m.file));
+   else if(!(await fetch('/api/media?id='+encodeURIComponent(m.file),{method:'DELETE',headers:{'X-Token':token}})).ok)return;
+   redraw();};
   d.append(b);
  }
  return d;
@@ -204,7 +219,7 @@ function showTrain(t){
  el.innerHTML=`<p><b>${esc(key(t))}</b><br>${esc(t.op)}<br>`+(t.gps?`${t_('gpsat')} ${hm(t.time)}<br>`:`${esc(t.origin)} → ${esc(t.dest)}<br>${t_('next')}: ${esc(t.next)}, ${hm(t.eta)} (${t.delay>0?'+':''}${t.delay} ${t_('min')})<br>${t_('calc')}<br>`)+`${t_('series')}: ${series}</p>
  <input class="nick" maxlength="30" placeholder="${t_('nick')}" value="${esc(store.get('nick'))}">
  <button class="add">${t_('catch')}</button><input type="file" accept="image/*,video/mp4,video/quicktime,video/webm" hidden>
- <div><small>${t_('publicnote')}</small></div><div class="msg"></div><p><b>${t_('users')}</b></p><div class="list"></div><div class="photo"></div>`;
+ <div><small>${t_(LOCAL?'localnote':'publicnote')}</small></div><div class="msg"></div><p><b>${t_(LOCAL?'mine':'users')}</b></p><div class="list"></div><div class="photo"></div>`;
  $('panel').append(el);
  const q=s=>el.querySelector(s),file=q('input[type=file]');
  let example=false;
@@ -224,8 +239,11 @@ function showTrain(t){
   const f=file.files[0]; if(!f)return;
   q('.msg').textContent=t_('sending');q('.add').disabled=true;
   try{
-   const r=await fetch('/api/media?'+new URLSearchParams({train:key(t),op:t.op,user:q('.nick').value.trim()}),{method:'POST',headers:{'X-Token':token},body:await shrink(f)});
-   if(!r.ok)throw 0; q('.msg').textContent=t_('added'); await list();
+   const body=await shrink(f),info={train:key(t),op:t.op,user:q('.nick').value.trim()};
+   if(body.size>60*1024*1024)throw 0;
+   if(LOCAL)await idb('readwrite',s=>s.put({...info,file:Date.now()+'-'+Math.random(),at:Math.floor(Date.now()/1000),video:f.type.startsWith('video/'),blob:body}));
+   else if(!(await fetch('/api/media?'+new URLSearchParams(info),{method:'POST',headers:{'X-Token':token},body})).ok)throw 0;
+   q('.msg').textContent=t_('added'); await list();
   }catch(e){q('.msg').textContent=t_('fail');}
   q('.add').disabled=false;file.value='';
  };
