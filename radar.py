@@ -1,6 +1,6 @@
 """Radar pociągów w Polsce.  pip install gtfs-realtime-bindings tzdata   ->   python radar.py
 Źródła: PKP PLK (GTFS та GTFS-RT w opracowaniu mkuran.pl, CC BY 4.0), GPS Koleje Dolnośląskie."""
-import csv, hashlib, io, json, os, re, secrets, threading, time, urllib.request, zipfile
+import csv, gzip, hashlib, io, json, os, re, secrets, threading, time, urllib.request, zipfile
 from datetime import datetime, timedelta
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -18,7 +18,7 @@ if PUBLIC:
     FEEDS["de"] = ([GTFSDE % "fv"], None)  # tylko dalekobieżne, bez opóźnień
 TZ = ZoneInfo("Europe/Warsaw")
 HERE = Path(__file__).parent
-locks = {c: threading.Lock() for c in FEEDS}
+locks = {c: threading.Lock() for c in [*FEEDS, "fi", "no"]}
 MEDIA = Path(__file__).parent / "media"
 INDEX = MEDIA / "index.json"
 MAX_BYTES = 60 * 1024 * 1024
@@ -55,6 +55,78 @@ def get(url):
     req = urllib.request.Request(url, headers={"User-Agent": "trainspot-radar/1.0"})
     with urllib.request.urlopen(req, timeout=60) as r:
         return r.read()
+
+# Фінляндія та Норвегія: лише живі GPS-позиції, без розкладу
+FI = "https://rata.digitraffic.fi/api/v1/"
+NO = "https://api.entur.io/realtime/v2/vehicles/graphql"
+NO_QUERY = '{ vehicles(mode: RAIL, maxDataAge: "PT10M") { vehicleId lastUpdated line { publicCode } location { latitude longitude } } }'
+memo = {}
+
+def remember(key, ttl, make):
+    """Один запит на всіх відвідувачів; якщо джерело впало, до 10 хв віддаємо старе."""
+    old = memo.get(key)
+    if old and time.time() - old[0] < ttl:
+        return old[1]
+    try:
+        value = make()
+    except Exception as e:
+        print("Błąd danych:", key, e)
+        if not old or time.time() - old[0] > 600:
+            raise
+        return old[1]
+    memo[key] = (time.time(), value)
+    return value
+
+def get_json(url, headers, body=None):
+    req = urllib.request.Request(url, data=body, headers={"User-Agent": "trainspot-radar/1.0", **headers})
+    with urllib.request.urlopen(req, timeout=30) as r:
+        data = r.read()
+    if data[:2] == b"\x1f\x8b":
+        data = gzip.decompress(data)
+    return json.loads(data)
+
+def stamp_of(text):
+    return datetime.fromisoformat(text.replace("Z", "+00:00")).timestamp()
+
+def fi_get(path):
+    return get_json(FI + path, {"Digitraffic-User": "trainspotting-map", "Accept-Encoding": "gzip"})
+
+def fi_types():
+    return {x["trainNumber"]: (x.get("trainType", ""), x.get("operatorShortCode", "")) for x in fi_get("live-trains")}
+
+def fi_trains():
+    try:
+        types = remember("fi-types", 300, fi_types)
+    except Exception:
+        types = {}  # без типів поїзди все одно показуємо
+    now, out = time.time(), []
+    for x in fi_get("train-locations/latest/"):
+        t = stamp_of(x["timestamp"])
+        if now - t > 600:
+            continue
+        cat, op = types.get(x["trainNumber"], ("", ""))
+        lon, lat = x["location"]["coordinates"]
+        out.append({"id": f"fi{x['trainNumber']}", "cat": cat, "number": str(x["trainNumber"]),
+                    "op": op.upper() or "Finland", "lat": lat, "lon": lon, "gps": True, "live": True,
+                    "time": t, "speed": x.get("speed")})
+    return out
+
+def no_trains():
+    d = get_json(NO, {"Content-Type": "application/json", "ET-Client-Name": "trainspotting-map"},
+                 json.dumps({"query": NO_QUERY}).encode())
+    if d.get("errors"):
+        raise ValueError(d["errors"])
+    out = []
+    for v in d["data"]["vehicles"]:
+        p = v.get("location")
+        if not p:
+            continue
+        out.append({"id": "no" + v["vehicleId"], "cat": (v.get("line") or {}).get("publicCode") or "",
+                    "number": v["vehicleId"], "op": "Norway", "lat": p["latitude"], "lon": p["longitude"],
+                    "gps": True, "live": True, "time": stamp_of(v["lastUpdated"]), "speed": None})
+    return out
+
+GPS = {"fi": fi_trains, "no": no_trains}
 
 def cached(url, ttl):
     old = cache.get(url)
@@ -311,10 +383,10 @@ class Handler(BaseHTTPRequestHandler):
             elif url.path in ("/api/trains", "/api/board", "/api/route"):
                 args = parse_qs(url.query)
                 c = args.get("c", ["pl"])[0]
-                if c not in FEEDS:
+                if c not in FEEDS and not (c in GPS and url.path == "/api/trains"):
                     return self.send_error(404)
                 with locks[c]:
-                    data = (trains(c) if url.path.endswith("trains") else route(c, args.get("id", [""])[0]) if url.path.endswith("route")
+                    data = ({"trains": remember(c, 15, GPS[c]), "stamp": 0} if c in GPS else trains(c) if url.path.endswith("trains") else route(c, args.get("id", [""])[0]) if url.path.endswith("route")
                             else board(c, args.get("station", [""])[0]))
                 body, kind = json.dumps(data).encode(), "application/json"
             else:
